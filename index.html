@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Login avec Firebase</title>
+</head>
+<body>
+  <h1>Connexion</h1>
+  
+  <input type="text" id="codeInput" placeholder="Code utilisateur"><br>
+  <input type="password" id="passwordInput" placeholder="Mot de passe"><br>
+  <button id="loginBtn">Se connecter</button>
+
+  <h2 id="status"></h2>
+  <div id="userInfo" style="display:none;">
+    <p>Nom : <span id="username"></span></p>
+    <p>Email : <span id="email"></span></p>
+    <p>Score : <span id="score"></span></p>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js"></script>
+
+  <script>
+    // 1. Config Firebase
+    const firebaseConfig = {
+      apiKey: "TA_CLE_API",
+      authDomain: "ton-projet.firebaseapp.com",
+      projectId: "ton-projet",
+      storageBucket: "ton-projet.appspot.com",
+      messagingSenderId: "TON_ID",
+      appId: "TON_APP_ID"
+    };
+
+    // 2. Initialisation Firebase
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // 3. Fonction login
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const code = document.getElementById('codeInput').value.trim();
+      const password = document.getElementById('passwordInput').value.trim();
+
+      if (!code || !password) {
+        document.getElementById('status').innerText = "Remplis tous les champs";
+        return;
+      }
+
+      try {
+        const docRef = db.collection("users").doc(code);
+        const doc = await docRef.get();
+
+        if (!doc.exists) {
+          document.getElementById('status').innerText = "Utilisateur introuvable";
+          return;
+        }
+
+        const data = doc.data();
+        if (data.password === password) {
+          document.getElementById('status').innerText = "Connexion réussie ✅";
+          document.getElementById('userInfo').style.display = "block";
+          document.getElementById('username').innerText = data.username;
+          document.getElementById('email').innerText = data.email;
+          document.getElementById('score').innerText = data.score;
+        } else {
+          document.getElementById('status').innerText = "Mot de passe incorrect ❌";
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById('status').innerText = "Erreur de connexion";
+      }
+    });
+  </script>
+</body>
+</html>
